@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro de Endereços</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            width: 350px;
+        }
+        h2 { text-align: center; color: #333; }
+        label { font-weight: bold; display: block; margin-top: 10px; color: #555; }
+        input {
+            width: 100%;
+            padding: 8px;
+            margin-top: 5px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            width: 100%;
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            margin-top: 20px;
+            cursor: pointer;
+        }
+        button:hover { background-color: hsl(0, 100%, 47%); }
+        .resultado {
+            margin-top: 20px;
+            padding: 10px;
+            background: #e7f3fe;
+            border-left: 6px solid #2196F3;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Cadastrar Endereço</h2>
+    
+    <label for="cep">CEP:</label>
+    <input type="text" id="cep" placeholder="Ex: 01001000" maxlength="8">
+
+    <label for="numero">Número:</label>
+    <input type="text" id="numero" placeholder="Ex: 123">
+
+    <label for="complemento">Complemento:</label>
+    <input type="text" id="complemento" placeholder="Ex: Apto 42">
+
+    <button onclick="salvarEndereco()">Buscar e Salvar</button>
+
+    <div id="resultado" class="resultado"></div>
+</div>
+
+<script>
+    async function salvarEndereco() {
+        const inputCep = document.getElementById('cep').value;
+        const inputNumero = document.getElementById('numero').value;
+        const inputComplemento = document.getElementById('complemento').value;
+        const divResultado = document.getElementById('resultado');
+
+        if (!inputCep) {
+            alert("Por favor, digite um CEP!");
+            return;
+        }
+
+        try {
+            // Aqui o Front-end envia os dados para o Back-end que você criou!
+            const resposta = await fetch('http://localhost:3000/sistema/endereco', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    cep: inputCep,
+                    numero: inputNumero,
+                    complemento: inputComplemento
+                })
+            });
+
+            const dados = await resposta.json();
+
+            if (resposta.ok) {
+                divResultado.style.display = 'block';
+                divResultado.style.backgroundColor = '#e8f5e9';
+                divResultado.style.borderLeftColor = '#4CAF50';
+                divResultado.innerHTML = `
+                    <strong>✓ Sucesso!</strong><br>
+                    <strong>Rua:</strong> ${dados.dados.logradouro}<br>
+                    <strong>Bairro:</strong> ${dados.dados.bairro}<br>
+                    <strong>Cidade:</strong> ${dados.dados.cidade} - ${dados.dados.estado}
+                `;
+            } else {
+                alert("Erro: " + dados.erro);
+            }
+
+        } catch (erro) {
+            alert("Erro ao conectar com o servidor. Certifique-se de que o back-end está ligado!");
+        }
+    }
+</script>
+
+</body>
+</html>
